@@ -1,0 +1,15 @@
+services:
+  gpto:
+    image: gpto:latest
+    container_name: gpto
+    ports:
+      - "8000:8000"
+      - "5900:5900"
+      - "6080:6080"
+    volumes:
+      - ./chrome_profile:/app/chrome_profile
+      - ./screenshots:/app/screenshots
+    environment:
+      - BROWSER_HEADLESS=false
+      - API_PORT=8000
+    restart: unless-stopped
