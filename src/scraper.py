@@ -20,7 +20,6 @@ SEND_BUTTON_SELECTORS = [
 
 RESPONSE_SELECTORS = [
     "div[data-message-author-role='assistant']",
-    "section[data-testid*='conversation-turn']:last-child",
 ]
 
 DISMISS_TEXT_PATTERNS = [
@@ -192,7 +191,10 @@ async def ask_chatgpt(page: Page, prompt: str, timeout: int = 120_000) -> str:
         await page.keyboard.press("Enter")
 
     await _wait_for_response(page, timeout)
-    return await _extract_latest_response(page)
+    result = await _extract_latest_response(page)
+    if result == "Error: Could not extract response":
+        raise RuntimeError("Failed to extract ChatGPT response")
+    return result
 
 
 async def login(page: Page, timeout: int = 600_000):  # 10 minutes
@@ -340,6 +342,18 @@ async def _extract_latest_response(page: Page) -> str:
                 return text.strip()
         except Exception:
             continue
+    try:
+        turns = page.locator("section[data-testid*='conversation-turn']")
+        tcount = await turns.count()
+        for i in range(tcount - 1, -1, -1):
+            turn = turns.nth(i)
+            role = await turn.get_attribute("data-message-author-role")
+            if role == "assistant":
+                text = await turn.inner_text()
+                if text.strip():
+                    return text.strip()
+    except Exception:
+        pass
     try:
         return await page.locator("article").last.inner_text().strip()
     except Exception:
