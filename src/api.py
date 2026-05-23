@@ -3,7 +3,7 @@ from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel
 from contextlib import asynccontextmanager
 from src.browser import AsyncBrowserManager
-from src.scraper import ask_chatgpt, _goto_chatgpt
+from src.scraper import ask_chatgpt
 
 bm = AsyncBrowserManager()
 
@@ -12,7 +12,10 @@ bm = AsyncBrowserManager()
 async def lifespan(app: FastAPI):
     await bm.start()
     page = await bm.page()
-    await _goto_chatgpt(page)
+    for p in bm._context.pages:
+        if p != page:
+            await p.close()
+    await page.goto("about:blank", timeout=10000)
     yield
     await bm.stop()
 

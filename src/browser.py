@@ -27,6 +27,8 @@ class AsyncBrowserManager:
                 "--window-size=1280,800",
                 "--no-sandbox",
                 "--disable-dev-shm-usage",
+                "--disable-session-crashed-bubble",
+                "--disable-restore-session-state",
             ],
             no_viewport=True,
         )
